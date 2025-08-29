@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luz do Saber - Análise Neuroeducacional</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; margin: 2em; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 2em; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: #333; }
+        textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .buttons { margin: 1em 0; }
+        button { padding: 10px 15px; border: none; background-color: #007bff; color: white; border-radius: 4px; cursor: pointer; margin-right: 10px; }
+        button:hover { background-color: #0056b3; }
+        button.loading { background-color: #ccc; cursor: not-allowed; }
+        #result { white-space: pre-wrap; background-color: #eee; padding: 1em; border-radius: 4px; min-height: 100px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Luz do Saber</h1>
+        <p>Cole um texto literário abaixo e escolha uma lente de análise baseada em neurociência para obter insights pedagógicos.</p>
+        
+        <textarea id="textContent" rows="15" placeholder="Cole aqui o texto para análise..."></textarea>
+        
+        <div class="buttons">
+            <button id="btnCognitive" onclick="requestAnalysis('cognitive_load')">Analisar Carga Cognitiva</button>
+            <button id="btnEmotional" onclick="requestAnalysis('emotional_engagement')">Mapear Engajamento Emocional</button>
+        </div>
+        
+        <hr>
+        
+        <h2>Resultado da Análise:</h2>
+        <div id="result">Aguardando análise...</div>
+    </div>
+
+    <script>
+        async function requestAnalysis(analysisType) {
+            const textContent = document.getElementById('textContent').value;
+            if (!textContent.trim()) {
+                alert('Por favor, insira um texto para analisar.');
+                return;
+            }
+
+            const resultDiv = document.getElementById('result');
+            const buttons = document.querySelectorAll('button');
+            
+            // Desabilitar botões e mostrar feedback de carregamento
+            buttons.forEach(btn => btn.classList.add('loading'));
+            resultDiv.innerHTML = 'Analisando... Isso pode levar alguns segundos.';
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: textContent, type: analysisType })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Substitui quebras de linha por <br> para exibição correta no HTML
+                    resultDiv.innerHTML = data.analysis.replace(/\n/g, '<br>');
+                } else {
+                    resultDiv.innerText = `Erro: ${data.error || 'Não foi possível processar a análise.'}`;
+                }
+            } catch (error) {
+                resultDiv.innerText = 'Erro de conexão com o servidor. Verifique o console.';
+                console.error('Fetch error:', error);
+            } finally {
+                // Habilitar botões novamente
+                buttons.forEach(btn => btn.classList.remove('loading'));
+            }
+        }
+    </script>
+</body>
+</html>

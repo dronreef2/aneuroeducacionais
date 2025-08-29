@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Para desenvolvimento, permite leitura e escrita para usuários autenticados.
+    // Em produção, você vai querer regras mais granulares.
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // A base de conhecimento só pode ser lida pela aplicação, nunca escrita por um cliente.
+    match /base_conhecimento_neuro/{docId} {
+        allow read: if request.auth != null;
+        allow write: if false;
+    }
+  }
+}

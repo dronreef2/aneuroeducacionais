@@ -1,0 +1,7 @@
+Flask
+python-dotenv
+google-cloud-firestore
+firebase-admin
+langchain
+langchain_google_genai
+numpy
